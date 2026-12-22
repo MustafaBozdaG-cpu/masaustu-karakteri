@@ -20,7 +20,7 @@ enum Huy: String, CaseIterable {
 /// Ekranın karakter için anlamı.
 struct Mekan: Equatable {
     var minX = 0.0, maxX = 1680.0, taban = 0.0, dockUst = 83.0, dockSol = 290.0, dockSag = 1390.0, dockVar = true
-    var zemin: Double { taban + 5 }
+    var zemin: Double { taban + 10 }
     var dockY: Double { dockUst - 3 }
     /// Yuva: sağ alt köşe. Dock köşeye kadar uzanıyorsa Dock'un üstünün sağ ucu.
     var yuvaDockta: Bool { dockVar && dockSag > maxX - 130 }

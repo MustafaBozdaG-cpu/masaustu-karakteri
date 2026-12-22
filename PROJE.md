@@ -1,56 +1,61 @@
 # Masaüstü Karakteri
 
-Mac masaüstünde yaşayan küçük, 3B Claude Code karakteri. İkinci Beyin'in masaüstündeki hâli: gezer, hareketler yapar ve dışarıdaki havaya göre davranır.
+Mac masaüstünde yaşayan küçük, 3B Claude Code karakteri. İkinci Beyin'in masaüstündeki hâli: gezer, ruh hâline göre davranır, sevilince tepki verir ve dışarıdaki havaya uyar.
 
-**Durum (22 Aralık 2026):** Tasarım aşaması. 3B taslak hazırlandı, uygulamanın yapımına başlanmadı. Yapım Mustafa'nın onayıyla başlayacak.
+**Durum (22 Aralık 2026):** Sürüm 1.0 çalışıyor.
+**Kod:** GitHub'da gizli depo, `MustafaBozdaG-cpu/masaustu-karakteri`
 
-## Kesinleşenler
+## Kullanım
 
-- **Görünüm:** Gerçek 3B. Turuncu, köşeleri hafif yuvarlak blok gövde; küt kollar; dördü önde, dördü arkada sekiz kısa bacak; kabartma siyah `> <` gözler.
-- **Referans:** MakerWorld'deki "Claude Code Mascot" 3B baskı modelinin fotoğrafı.
-- **Boyut:** Dock'taki uygulama simgelerinden biraz küçük.
-- **Hava efektleri:** Animasyon filmi havasında. Güneş ya da bulut hemen karakterin tepesinde durur; yağmur bütün ekrana değil, yalnızca karakterin üstündeki alana yağar.
-- **Güneşli hava:** Dock'un kenarına geçer, şemsiyesini getirip açar ve güneşlenir.
-- **Yağmurlu hava:** Şemsiyesiyle bekler.
+- **Açmak:** `Masaüstü Karakteri.app` dosyasına çift tıkla. İstersen Dock'a sürükleyip oradan aç.
+- **Kapatmak, gizlemek:** Menü çubuğundaki küçük karakter simgesi.
+- **Sevmek:** Fareyi üstünde ileri geri gezdir.
+- **Tıklamak:** Ruh hâline göre tepki verir. Çok dürtersen küser.
+- **Taşımak:** Tutup sürükle. Bırakınca düşer, sonra köşesine döner.
 
-## Taslaktaki öneriler
+## Kararlar
 
-| Durum | Ne yapar |
+| Konu | Karar |
 |---|---|
-| Güneşli | Kırmızı-beyaz şemsiye açılır, güneş gözlüğüyle şezlonga uzanır, yanında içeceği durur |
-| Yağmurlu | Sarı-mavi şemsiyeyle dolaşır, sonra durup bekler; damlalar şemsiyeden seker, yerde su birikir |
+| Görünüm | Gerçek 3B, MakerWorld'deki Claude Code maskotu referans. Dock simgelerinden biraz küçük |
+| Hava efektleri | Güneş, bulut, yağmur hemen tepesinde; yağmur yalnızca onun üstüne yağar |
+| Gözler | Ruh hâline göre değişir |
+| Kişilik | Evcil hayvan gibi. Her günün bir ruh hâli var: zıpır, neşeli, sakin ya da uykucu |
+| Yeri | Çoğunlukla sağ alt köşede. Arada Dock'un tamamını gezer, sen yazarken geziye çıkmaz |
+| Tıklama | Tepki verir, İkinci Beyin'i açmaz |
+| İkinci Beyin | 35-70 dakikada bir konuşur; bazen Beyin'den bilgi, bazen havadan sudan |
+| Konum | Bulunduğun yer; istersen menüden şehir girilir |
+| Ses | Yok |
+| Açılış | Kendiliğinden açılmaz; istenirse menüden açılır |
+| İsim | Karakterin adı yok |
+
+## Havaya göre
+
+| Hava | Ne yapar |
+|---|---|
+| Güneşli | Şemsiyesini açar, gözlüğünü takıp şezlonga uzanır |
+| Yağmurlu | Şemsiyesiyle bekler, damlalar şemsiyeden seker |
+| Fırtına | Şimşek çakınca irkilir |
 | Karlı | Bere ve atkı takar, kardan adam yapar |
-| Gece | Uyku şapkasıyla battaniyesinde uyur, tepesinde ay durur |
-| Diğer zamanlar | Yürür, zıplar, kendi çevresinde döner, dans eder, el sallar |
+| Bulutlu | Tepesinde küçük bir bulutla oyalanır |
+| Gece | Akşam ay çıkar; gece yarısına doğru uyur, 07.30'da uyanır |
 
-İlk çizimde gösterilen, 3B taslakta henüz olmayanlar: esneme, Dock'un arkasından bakma, kod yazma, fareyle taşınma.
+## Beyin'den ne okur
 
-## Karar bekleyenler
+Açık görevler, `Threads.md`'deki etkin konular, `Last-Session.md`'deki son kart, müzik, belgesel ve film listeleri. Yalnızca okur, hiçbir şeyi değiştirmez ve internete göndermez. Claude kullanım limitinden harcamaz.
 
-Karar verilmezse "öneri" sütunuyla ilerlenecek.
+`Core.md` ve `Journal.md` okunmaz. Para, telefon, e-posta ya da bağlantı geçen cümleler söylenmez.
 
-| # | Soru | Öneri |
-|---|---|---|
-| 1 | Gözler hep `> <` mi kalsın, ruh hâline göre değişsin mi? | Değişsin: neşeliyken `> <`, bakınırken açık, uyurken çizgi |
-| 2 | Nerede gezsin? | Dock'un üstü ve ekranın altı; çalışırken önüne çıkmasın |
-| 3 | Ne kadar hareketli olsun? | Sakin: çoğunlukla dursun, arada bir hareket yapsın |
-| 4 | İkinci Beyin'le ne yapsın? | Sağ tıkla Beyin'i açsın; görevler ekranda görünmesin |
-| 5 | Hava hangi şehirden gelsin? | Sabit Bursa; konum izni istemez |
-| 6 | Gece yağmur yağarsa? | Uyusun, tepesinde yağmur bulutu dursun |
-| 7 | Ses olsun mu? | Olmasın |
-| 8 | Mac açılınca kendiliğinden başlasın mı? | Hayır, menüden açılabilsin |
-| 9 | Adı ne olsun? | Mustafa seçecek |
+## Bilinmesi gerekenler
 
-## Yapım planı
+- Tam ekran uygulamalarda görünmez.
+- Hava Open-Meteo'dan 20 dakikada bir gelir. Servise yalnızca yaklaşık (1 km) konum gider.
+- Konum izni verilmezse Bursa'nın havasını kullanır.
+- Dock'un genişliği simge sayısından hesaplanır; birkaç nokta sapabilir.
+- Köşede dururken işlemci kullanımı tek çekirdeğin %5-6'sı, bellek 57 MB (M1'de ölçüldü).
 
-1. Karakteri ve hareketleri Mac'e özgü bir uygulama olarak yapmak.
-2. Dock'un yerini ve boyutunu algılayıp karakteri oraya oturtmak. Boş alanlara tıklamayı engellememek.
-3. Hava durumunu bağlamak: Open-Meteo, ücretsiz, hesap gerektirmez. Servise şehrin yaklaşık konumu gider.
-4. Menü çubuğu simgesi: gizle, havayı elle dene, kapat.
-5. Her havayı ve hareketi gerçek ekranda denemek; işlemci ve pil kullanımını ölçmek.
+## Geliştirme
 
-## Bilinen teknik bilgiler
-
-- MacBook ekranı 1680 × 1050, Dock altta ve hep görünür, simge boyutu 57.
-- Swift derleyicisi kurulu; uygulama bu Mac'te derlenebilir.
-- Open-Meteo bu Mac'ten denendi, yanıt veriyor.
+- Derlemek: `./derle.sh`. Her derlemeden sonra macOS konum iznini yeniden sorabilir.
+- Denemek: `"Masaüstü Karakteri.app/Contents/MacOS/karakter" --etkilesim` (fare ve gezinme), `--gun` (hızlandırılmış gün), `--kare resim.png` (bütün sahneler), `--beyin` (söyleyebileceği cümleler).
+- Dosyalar (`Kaynak/`): `Sahne` 3B görüntü, `Karakter` davranış, `Beyin` notlar, `Hava` hava ve konum, `Baloncuk` konuşma, `main` pencere ve menü.

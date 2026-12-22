@@ -231,7 +231,7 @@ func resim(_ w: Int, _ h: Int, _ ciz: (CGContext) -> Void) -> CGImage {
 
 func isilti(_ h: UInt32, _ boy: Double) -> SCNNode {
     let img = resim(256, 256) { c in
-        let g = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!, colors: [renk(h, 0.7).cgColor, renk(h, 0.2).cgColor, renk(h, 0).cgColor] as CFArray, locations: [0, 0.4, 1])!
+        let g = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!, colors: (0...16).map { let r = Double($0) / 16; return renk(h, 0.5 * exp(-pow(r * 2.6, 2)) * pow(1 - r, 1.5)).cgColor } as CFArray, locations: (0...16).map { CGFloat($0) / 16 })!
         c.drawRadialGradient(g, startCenter: CGPoint(x: 128, y: 128), startRadius: 0, endCenter: CGPoint(x: 128, y: 128), endRadius: 128, options: [])
     }
     let m = SCNMaterial(); m.lightingModel = .constant; m.diffuse.contents = img; m.blendMode = .alpha; m.writesToDepthBuffer = false

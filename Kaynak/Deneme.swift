@@ -7,7 +7,8 @@ enum Deneme {
         switch a[0] {
         case "--kare": kareler(a[1], a.count > 2 ? Int(a[2])! : 3)
         case "--simge": simge(a[1])
-        case "--gun": gun()
+        case "--gun": gun(a.count > 1 ? Huy(rawValue: a[1]) : nil)
+        case "--etkilesim": etkilesim()
         case "--beyin": let b = Beyin(); for s in b.adaylar(Date()) { print("•", s) }
         case "--mekan": print(Uygulama.mekan(NSScreen.screens[0]), Huy.gununHuyu(Date()).rawValue)
         default: print("bilinmeyen seçenek")
@@ -25,11 +26,11 @@ enum Deneme {
             ("mutlu", .gunes, .coskulu, 1.0, .neseli), ("küs", .bulut, .kus, 0.45, .neseli), ("yaz", .bulut, .yaz, 3, .neseli), ("sersem", .bulut, .sersem, 1.5, .neseli),
             ("tut", .gunes, .tut, 1.2, .neseli), ("esne", .gece, .esne, 1.3, .uykucu), ("dans", .bulut, .dans, 1.0, .zipir), ("dur", .gunes, .dur, 3, .uykucu)]
         let sut = 4, k = Double(olcek), w = Sahne.en * k / 2, h = Sahne.boy * k / 2, n = (L.count + sut - 1) / sut
-        let im = NSImage(size: NSSize(width: w * Double(sut), height: h * Double(n))); let gun = Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: Date())!
+        let im = NSImage(size: NSSize(width: w * Double(sut), height: h * Double(n))); let gun = Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: Date())!, gece = Calendar.current.date(bySettingHour: 2, minute: 0, second: 0, of: Date())!
         var cizimler: [NSImage] = []
         for (_, g, i, t, huy) in L {
             let s = Sahne(), c = Karakter(); c.huyDene = huy; c.gok = g; c.mekan = Mekan(); c.dene(i, i == .uyu || i == .uzan || i == .dur || i == .kardan ? 500 : (i == .esne ? 2.6 : 8))
-            var x = 0.0; while x < t { c.guncelle(1 / 60, Girdi(simdi: gun)); s.guncelle(c.durus, c.esya, 1 / 60); x += 1 / 60 }
+            var x = 0.0; let gun = i == .uyu ? gece : gun; while x < t { c.guncelle(1 / 60, Girdi(simdi: gun)); s.guncelle(c.durus, c.esya, 1 / 60); x += 1 / 60 }
             cizimler.append(ciz(s, k))
         }
         im.lockFocus(); NSGradient(starting: renk(0x5B7FA6), ending: renk(0xB9AFA8))!.draw(in: NSRect(origin: .zero, size: im.size), angle: -90)
@@ -43,9 +44,30 @@ enum Deneme {
         let o = 1.0, kes = NSRect(x: (Sahne.en / 2 - 36) * k, y: 2 * k, width: 72 * k, height: 72 * k); _ = o
         p.draw(in: NSRect(x: 100, y: 130, width: 824, height: 824), from: kes, operation: .sourceOver, fraction: 1); im.unlockFocus(); yaz(im, yol)
     }
+    /// Fareyle sevme, tıklama, sürükleme, bırakma ve eve dönüşü sınar.
+    static func etkilesim() {
+        let gun = Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: Date())!, m = Mekan(); var hata = 0
+        func bak(_ s: String, _ b: Bool) { print(b ? "tamam " : "HATA  ", s); if !b { hata += 1 } }
+        func yeni(_ h: Huy = .neseli) -> Karakter { let c = Karakter(); c.huyDene = h; c.gok = .bulut; c.mekan = m; return c }
+        func yurut(_ c: Karakter, _ sn: Double, _ f: (Double) -> CGPoint = { _ in CGPoint(x: -999, y: -999) }) { var x = 0.0; while x < sn { c.guncelle(1 / 30, Girdi(fare: f(x), klavyeSn: 1, simdi: gun)); x += 1 / 30 } }
+        var c = yeni(); bak("sağ alt köşede başlar", c.evde)
+        yurut(c, 1); let y = c.konum; yurut(c, 1.5) { CGPoint(x: y.x + sin($0 * 18) * 18, y: y.y + 25) }; bak("fareyle sürtününce sevilir, kalp çıkar", c.seviliyor && c.esya.kalp && c.durus.goz == .mutlu)
+        yurut(c, 3); bak("fare gidince sevgi biter", !c.seviliyor)
+        c = yeni(); yurut(c, 1); yurut(c, 1) { CGPoint(x: 1400 + $0 * 400, y: 30) }; bak("üstünden bir kez geçmek sevme sayılmaz", !c.seviliyor)
+        for h in Huy.allCases { c = yeni(h); yurut(c, 1); c.tikla(); bak("tıklayınca tepki verir (\(h.rawValue): \(c.isAdi))", c.isAdi != "dur") }
+        c = yeni(); yurut(c, 1); for _ in 0..<6 { c.tikla(); yurut(c, 0.2) }; bak("çok dürtünce küser", c.isAdi == "kus")
+        for (ad, p) in [("Dock'un üstüne", CGPoint(x: 700, y: 500)), ("sol alta", CGPoint(x: 60, y: 300)), ("köşeye yakın", CGPoint(x: 1500, y: 90))] {
+            c = yeni(); yurut(c, 1); c.tut(CGPoint(x: 1588, y: 40)); for _ in 0..<30 { c.suru(p, 1 / 30); c.guncelle(1 / 30, Girdi(fare: p, klavyeSn: 1, simdi: gun)) }
+            c.birak(); yurut(c, 1.2); let yer = p.x > m.dockSol && p.x < m.dockSag ? m.dockY : m.zemin; bak("\(ad) bırakınca oraya konar", abs(c.konum.y - yer) < 1 && abs(c.konum.x - p.x) < 1); yurut(c, 75); bak("  sonra köşesine döner", c.evde)
+        }
+        c = yeni(); yurut(c, 1); c.gez(); var arka = false, enSol = 9999.0; for _ in 0..<(30 * 200) { c.guncelle(1 / 30, Girdi(klavyeSn: 1, simdi: gun)); arka = arka || c.dockArkasinda; enSol = min(enSol, c.konum.x) }; bak("geziye çıkar, Dock'u dolaşıp döner (en sol \(Int(enSol)))", enSol < 700 && c.evde)
+        c = yeni(); var w = Mekan(); w.dockVar = false; c.mekan = w; c.gez(); yurut(c, 200); bak("Dock gizliyken de gezip döner", c.evde)
+        c = yeni(); w = Mekan(); w.dockSol = 20; w.dockSag = 1660; c.mekan = w; yurut(c, 60); bak("Dock ekranı kaplıyorsa Dock'un üstünde durur", c.evde && c.konum.y == w.dockY)
+        print(hata == 0 ? "Hepsi geçti" : "\(hata) hata")
+    }
     /// 9:00–23:59 arasını hızlandırır; nerede ne kadar kaldığını ve sınır dışına çıkıp çıkmadığını yazar.
-    static func gun() {
-        for h in Huy.allCases { for g in [Gok.bulut, .gunes, .yagmur, .kar] {
+    static func gun(_ tek: Huy?) {
+        for h in Huy.allCases where tek == nil || h == tek { for g in [Gok.bulut, .gunes, .yagmur, .kar] {
             let c = Karakter(); c.huyDene = h; c.gok = g; let m = Mekan(); c.mekan = m; c.beyindenSoyle = { "x" }; var soz = 0; c.konus = { _ in soz += 1 }
             var bas = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: Date())!, ev = 0, top = 0, dis = 0, minX = 9999.0, gezi = 0, evde = true, isler: [String: Int] = [:], x = 0.0
             while x < 14.5 * 3600 { let dt = 1.0 / 20; c.guncelle(dt, Girdi(simdi: bas)); bas += dt; x += dt; top += 1; let e = c.konum.x > m.dockSag; if e { ev += 1 }; if evde, !e { gezi += 1 }; evde = e; minX = min(minX, c.konum.x)

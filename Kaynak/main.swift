@@ -75,7 +75,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let sabit = (d?.array(forKey: "persistent-apps") as? [[String: Any]]) ?? [], klasor = (d?.array(forKey: "persistent-others"))?.count ?? 0
         let kimlik = Set(sabit.compactMap { ($0["tile-data"] as? [String: Any])?["bundle-identifier"] as? String })
         let acik = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && $0.bundleIdentifier != "com.apple.finder" && !kimlik.contains($0.bundleIdentifier ?? "") }.count
-        let n = Double(sabit.count + klasor + acik + 2), en = min(n * kare * 1.13 + 44, e.frame.width - 16)
+        let n = Double(sabit.count + klasor + acik + 2), en = min(n * kare * 1.07 + 43, e.frame.width - 16)
         m.dockSol = e.frame.midX - en / 2; m.dockSag = e.frame.midX + en / 2
         return m
     }
@@ -88,8 +88,8 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !tutuluyor, pencere.ignoresMouseEvents == icte { pencere.ignoresMouseEvents = !icte }
         // Uyurken ve dururken daha az çizer: pil dostu.
         let islak = karakter.gok != .gunes && karakter.gok != .bulut && karakter.gok != .gece
-        let hedef = tutuluyor || !karakter.sakinMi || islak ? 1.0 / 30 : (karakter.uyuyor ? 1.0 / 10 : 1.0 / 20)
-        let yakin = abs(f.x - karakter.konum.x) < 120 && abs(f.y - karakter.konum.y) < 120
+        let hedef = tutuluyor || !karakter.sakinMi || islak ? 1.0 / 30 : (karakter.uyuyor ? 1.0 / 8 : 1.0 / 15)
+        let yakin = abs(f.x - karakter.konum.x) < 70 && abs(f.y - karakter.konum.y) < 80
         guard yakin || biriken >= hedef * 0.9 else { return }
         let d = biriken; biriken = 0
         if tutuluyor { karakter.suru(f, d) }

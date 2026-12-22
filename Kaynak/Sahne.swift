@@ -35,7 +35,7 @@ final class Sahne {
     private var ayYildiz: [SCNNode] = [], sersemYildiz: [SCNNode] = [], zz: [SCNNode] = [], kartop: [SCNNode] = []
     private let kardan: SCNNode
     private var yay: [String: Yay] = [:]
-    private var kardanSure = 0.0, simsekSay = 6.0, simsekPar = 0.0, kalpSay = 0.0
+    private var kardanSure = 0.0, simsekSay = 6.0, simsekPar = 0.0, sonPar = -1.0, kalpSay = 0.0
     private(set) var simsekCakti = false
 
     private struct Damla { var n: SCNNode, x = 0.0, y = 0.0, z = 0.0, v = 12.0 }
@@ -87,7 +87,7 @@ final class Sahne {
         top(0.33, beyaz, kapson, 2.22, 3.5, 0.25)
 
         // Şemsiyeler
-        yagSemsiye = Semsiye(boy: 3.6, direk: 4.3, 0xFFC93C, 0x2C6FBB, sap: true, ahsap: ahsap)
+        yagSemsiye = Semsiye(boy: 3.6, direk: 4.3, 0xFFB224, 0x2C6FBB, sap: true, ahsap: ahsap)
         yagSemsiye.dugum.position = V(1.98, 1.3, 1); govde.addChildNode(yagSemsiye.dugum)
         plajSemsiye = Semsiye(boy: 3.7, direk: 6.9, 0xE8463C, 0xFFF7EC, sap: false, ahsap: ahsap)
         kok.addChildNode(plajSemsiye.dugum)
@@ -104,18 +104,18 @@ final class Sahne {
 
         // Battaniye, dizüstü bilgisayar
         battaniye = grup(kok); kutu(4.5, 1.5, 2.5, ortu, battaniye, 0, 0.72, 0.35, r: 0.5); kutu(4.56, 0.4, 2.56, kumas, battaniye, 0, 1.42, 0.35, r: 0.18)
-        laptop = grup(kok, 0, 0, 1.7); let gri = malzeme(0xB9C0C9, puruz: 0.35)
+        laptop = grup(kok, 0, 0, 1.7); let gri = malzeme(0x4B535E, puruz: 0.4)
         kutu(2.5, 0.14, 1.5, gri, laptop, 0, 0.1, 0.1, r: 0.05); let kapak = grup(laptop, 0, 0.15, 0.85); kapak.eulerAngles.x = 0.32
         kutu(2.5, 1.55, 0.12, gri, kapak, 0, 0.78, 0, r: 0.06); top(0.17, malzeme(0xE07F50, isik: 0xE07F50, isikGucu: 0.5), kapak, 0, 0.8, 0.05)
 
         // Gökyüzü
-        gunes = grup(kok); let sari = malzeme(0xFFC93A, puruz: 0.45, isik: 0xFFA800, isikGucu: 0.55)
+        gunes = grup(kok); let sari = malzeme(0xFFB21E, puruz: 0.45, isik: 0xFF9500, isikGucu: 0.45)
         gunes.addChildNode({ let g = isilti(0xFFD76A, 8.5); g.position.z = -1.5; return g }())
         top(1.05, sari, gunes, 0, 0, 0, dilim: 48).castsShadow = false; isinlar = grup(gunes)
         for i in 0..<12 { let a = Double(i) / 12 * 2 * .pi, l = i % 2 == 1 ? 0.55 : 0.32
             let n = ekle(SCNCapsule(capRadius: 0.14, height: l + 0.28), sari, isinlar, cos(a) * (1.5 + l / 2), sin(a) * (1.5 + l / 2), 0, golge: false); n.eulerAngles.z = a - .pi / 2 }
         func bulut(_ h: UInt32) -> SCNNode { let n = SCNNode(geometry: bulutGeometrisi(malzeme(h, puruz: 1))); n.castsShadow = false; return n }
-        yagBulut = grup(kok); yagBulut.addChildNode(bulut(0x8D9DB3)); karBulut = grup(kok); karBulut.addChildNode(bulut(0xEEF3FB)); akBulut = grup(kok); akBulut.addChildNode(bulut(0xFFFFFF))
+        yagBulut = grup(kok); yagBulut.addChildNode(bulut(0x8D9DB3)); yagBulut.childNodes[0].geometry!.firstMaterial!.emission.contents = renk(0xFFF6D0); karBulut = grup(kok); karBulut.addChildNode(bulut(0xEEF3FB)); akBulut = grup(kok); akBulut.addChildNode(bulut(0xFFFFFF))
         ay = grup(kok); let aySari = malzeme(0xFFE39A, puruz: 0.6, isik: 0xFFC94F, isikGucu: 0.35)
         ay.addChildNode({ let g = isilti(0xCDD8FF, 6.5); g.position.z = -1; return g }())
         let yol = NSBezierPath(); yol.appendArc(withCenter: .zero, radius: 1.25, startAngle: 43, endAngle: 317, clockwise: false)
@@ -143,14 +143,14 @@ final class Sahne {
             g.enumerateChildNodes { n, _ in n.castsShadow = false }; zz.append(g) }
         for _ in 0..<4 { sersemYildiz.append(ekle(sekil(yildizYolu(0.36), kalin: 0.16, pah: 0.04, malzeme(0xFFD23F, isik: 0xFFB000, isikGucu: 0.4)), nil, pet, golge: false)) }
 
-        for _ in 0..<46 { var a = Damla(n: ekle(dg, nil, kok, golge: false)); (a.x, a.z) = Sahne.daire(3.1); a.y = rastgele(0, 8); a.v = rastgele(11, 15); damlalar.append(a) }
+        for _ in 0..<46 { var a = Damla(n: ekle(dg, nil, kok, golge: false)); (a.x, a.z) = Sahne.daire(3.1); a.y = rastgele(0, 8); a.v = rastgele(11, 15); a.n.isHidden = true; damlalar.append(a) }
         for _ in 0..<64 { let n = ekle(sg, nil, kok, golge: false); n.isHidden = true; sicramalar.append(Sicrama(n: n)) }
         for _ in 0..<10 { let n = ekle(hg, nil, kok, golge: false); n.isHidden = true; halkalar.append(Sicrama(n: n)) }
-        for _ in 0..<48 { var a = Damla(n: ekle(kg, nil, kok, golge: false)); (a.x, a.z) = Sahne.daire(3.5); a.y = rastgele(0, 8); a.v = rastgele(0, 6); taneler.append(a) }
+        for _ in 0..<48 { var a = Damla(n: ekle(kg, nil, kok, golge: false)); (a.x, a.z) = Sahne.daire(3.5); a.y = rastgele(0, 8); a.v = rastgele(0, 6); a.n.isHidden = true; taneler.append(a) }
 
         // Işık, zemin gölgesi, kamera
         let anaIsik = SCNLight(); anaIsik.type = .directional; anaIsik.color = renk(0xFFF1DD); anaIsik.intensity = 1050; anaIsik.castsShadow = true
-        anaIsik.shadowMode = .forward; anaIsik.shadowMapSize = CGSize(width: 1024, height: 1024); anaIsik.shadowSampleCount = 16; anaIsik.shadowRadius = 5; anaIsik.shadowColor = NSColor(white: 0, alpha: 0.32); anaIsik.shadowBias = 2
+        anaIsik.shadowMode = .forward; anaIsik.shadowMapSize = CGSize(width: 512, height: 512); anaIsik.shadowSampleCount = 8; anaIsik.shadowRadius = 3; anaIsik.shadowColor = NSColor(white: 0, alpha: 0.32); anaIsik.shadowBias = 2
         let an = grup(kok, -4, 18, 9); an.light = anaIsik; an.look(at: V(0, 0, 0))
         let arka = SCNLight(); arka.type = .directional; arka.color = renk(0x9CC4FF); arka.intensity = 420; let bn = grup(kok, 8, 7, -9); bn.light = arka; bn.look(at: V(0, 1, 0))
         scn.lightingEnvironment.contents = resim(256, 128) { c in
@@ -209,13 +209,13 @@ final class Sahne {
         let ys = yayla("ysem", e.semsiye ? 1 : 0, dt, sert: 90, sonum: 11); yagSemsiye.dugum.isHidden = ys < 0.03
         if ys >= 0.03 { yagSemsiye.ac(kis(ys, 0, 1.12)); let s = kis(ys * 4); yagSemsiye.dugum.scale = V(s, s, s); yagSemsiye.dugum.eulerAngles.z = 0.29 + sin(t * 2.1) * 0.02 }
         let plaj = e.sezlong || e.siperlik, pd = yayla("pdik", plaj ? 1 : 0, dt), pa = yayla("pac", plaj && pd > 0.8 ? 1 : 0, dt, sert: 90, sonum: 11)
-        goster(plajSemsiye.dugum, pd); if pd > 0.02 { plajSemsiye.ac(kis(pa, 0, 1.12)); plajSemsiye.dugum.position = V(e.siperlik ? 2.75 : 3.7, 0, -1.6); plajSemsiye.dugum.eulerAngles = V(0.1, 0, (e.siperlik ? 0.4 : 0.26) + sin(t * 1.1) * 0.012) }
+        goster(plajSemsiye.dugum, pd); if pd > 0.02 { plajSemsiye.ac(kis(pa, 0, 1.12)); plajSemsiye.dugum.position = V(e.siperlik ? 2.7 : 3.7, 0, e.siperlik ? -1.1 : -1.6); plajSemsiye.dugum.eulerAngles = V(0.1, 0, (e.siperlik ? 0.2 : 0.26) + sin(t * 1.1) * 0.012) }
         goster(sezlong, yayla("sez", e.sezlong ? 1 : 0, dt)); goster(icecek, yayla("ice", e.sezlong ? 1 : 0, dt, sert: 70, sonum: 10))
         for (i, n) in sersemYildiz.enumerated() { let s = yayla("ser", e.sersem ? 1 : 0, dt / 4), a = t * 4 + Double(i) * .pi / 2; n.position = V(cos(a) * 1.7, 4.5 + sin(a) * 0.3, sin(a) * 0.9); goster(n, s) }
 
         // Gökyüzü: her zaman hemen tepesinde
         let yuk = yayla("yuk", e.sezlong || e.siperlik ? 9.7 : (e.semsiye ? 8.9 : (e.kislik || e.kapson ? 7.9 : 7.1)), dt, sert: 40, sonum: 12)
-        let sal = sin(t * 1.3) * 0.13
+        let sal = sin(t * 1.3) * 0.13 + (e.sezlong ? 0 : d.y * 0.85)
         goster(gunes, yayla("gunes", gok == .gunes ? 0.95 : 0, dt)); gunes.position = V(e.sezlong ? -0.9 : 0, yuk + sal, -0.6); isinlar.eulerAngles.z = t * 0.35
         goster(yagBulut, yayla("yb", islak ? 1.12 : 0, dt)); yagBulut.position = V(0, yuk + sal, 0)
         goster(karBulut, yayla("kb", gok == .kar ? 1 : 0, dt)); karBulut.position = V(0, yuk + sal, 0)
@@ -227,11 +227,11 @@ final class Sahne {
         if simsekCakti { simsekPar = 1.25 }
         simsekPar = max(0, simsekPar - dt * 1.6)
         simsek.isHidden = simsekPar < 0.45 || gok != .firtina; simsek.position = V(1.0, yuk - 2.0, 1.3)
-        yagBulut.childNodes[0].geometry!.firstMaterial!.emission.contents = renk(0xFFF6D0); yagBulut.childNodes[0].geometry!.firstMaterial!.emission.intensity = gok == .firtina ? kis(simsekPar) * 0.55 : 0
+        let par = gok == .firtina ? kis(simsekPar) * 0.55 : 0; if par != sonPar { sonPar = par; yagBulut.childNodes[0].geometry!.firstMaterial!.emission.intensity = par }
 
         // Yağmur yalnızca üstüne yağar; şemsiye açıksa damlalar seker
         let gl = yayla("gol", islak ? 1 : 0, dt, sert: 8, sonum: 6); golcuk.isHidden = gl < 0.03; golcuk.scale = V(3.5 * max(0.01, gl), 1, 1.7 * max(0.01, gl)); golcuk.position.y = 0.02
-        let sem: (SCNVector3, Double, Double)? = pa > 0.3 ? (plajSemsiye.dugum.convertPosition(V(0, plajSemsiye.direk, 0), to: nil), 3.1 * kis(pa), 0.4) : (ys > 0.3 ? (yagSemsiye.dugum.convertPosition(V(0, yagSemsiye.direk, 0), to: nil), 3 * kis(ys), 0.28) : nil)
+        let sem: (SCNVector3, Double, Double)? = pa > 0.3 ? (plajSemsiye.dugum.convertPosition(V(0, plajSemsiye.direk, 0), to: nil), 3.1 * kis(pa), 0.2) : (ys > 0.3 ? (yagSemsiye.dugum.convertPosition(V(0, yagSemsiye.direk, 0), to: nil), 3 * kis(ys), 0.28) : nil)
         for i in damlalar.indices {
             if !islak && damlalar[i].n.isHidden { continue }
             damlalar[i].y -= damlalar[i].v * dt; let a = damlalar[i]
