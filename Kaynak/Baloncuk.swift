@@ -8,10 +8,11 @@ final class Baloncuk: NSPanel {
         override func draw(_ r: NSRect) {
             let k = bounds.insetBy(dx: 12, dy: 10), yol = NSBezierPath(roundedRect: k, xRadius: 13, yRadius: 13), uc = NSBezierPath()
             let x = sagda ? k.maxX : k.minX, y = sagda ? 1.0 : -1.0
-            uc.move(to: NSPoint(x: x - y * 2, y: k.minY + 24)); uc.line(to: NSPoint(x: x + y * 9, y: k.minY + 11)); uc.line(to: NSPoint(x: x - y * 2, y: k.minY + 12)); uc.close(); yol.append(uc)
+            uc.move(to: NSPoint(x: x - y * 2, y: k.minY + 24)); uc.line(to: NSPoint(x: x + y * 9, y: k.minY + 11)); uc.line(to: NSPoint(x: x - y * 2, y: k.minY + 12)); uc.close()
             NSGraphicsContext.saveGraphicsState()
             let g = NSShadow(); g.shadowColor = NSColor.black.withAlphaComponent(0.28); g.shadowBlurRadius = 8; g.shadowOffset = NSSize(width: 0, height: -2); g.set()
-            NSColor.windowBackgroundColor.setFill(); yol.fill(); NSGraphicsContext.restoreGraphicsState()
+            let c = NSGraphicsContext.current!.cgContext; c.beginTransparencyLayer(auxiliaryInfo: nil)
+            NSColor.windowBackgroundColor.setFill(); yol.fill(); uc.fill(); c.endTransparencyLayer(); NSGraphicsContext.restoreGraphicsState()
             var b = Gorunum.bicim; b[.foregroundColor] = NSColor.labelColor
             (yazi as NSString).draw(with: k.insetBy(dx: 13, dy: 9), options: .usesLineFragmentOrigin, attributes: b)
         }
