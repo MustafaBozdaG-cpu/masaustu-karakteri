@@ -5,7 +5,9 @@ enum Huy: String, CaseIterable {
     case zipir = "zıpır", neseli = "neşeli", sakin = "sakin", uykucu = "uykucu"
     /// Kendi kendine hareket aralığı (sn), Dock gezisi aralığı (dk), yürüme hızı (nokta/sn)
     var hareket: (Double, Double) { switch self { case .zipir: (6, 18); case .neseli: (14, 38); case .sakin: (30, 75); case .uykucu: (45, 100) } }
-    var gezi: (Double, Double) { switch self { case .zipir: (5, 10); case .neseli: (13, 24); case .sakin: (22, 38); case .uykucu: (40, 70) } }
+    var gezi: (Double, Double) { switch self { case .zipir: (2, 4); case .neseli: (4, 8); case .sakin: (8, 14); case .uykucu: (15, 25) } }
+    /// Dokunulmadan ne kadar ayakta bekler (sn); sonra sıkılıp oturur.
+    var sabir: Double { switch self { case .zipir: 150; case .neseli: 110; case .sakin: 80; case .uykucu: 45 } }
     var hiz: Double { switch self { case .zipir: 92; case .neseli: 55; case .sakin: 42; case .uykucu: 28 } }
 
     /// Her günün kendi huyu var: aynı gün içinde değişmez.
@@ -21,14 +23,14 @@ enum Huy: String, CaseIterable {
 struct Mekan: Equatable {
     var minX = 0.0, maxX = 1680.0, taban = 0.0, dockUst = 83.0, dockSol = 290.0, dockSag = 1390.0, dockVar = true
     var zemin: Double { taban + 10 }
-    var dockY: Double { dockUst - 3 }
+    var dockY: Double { dockUst + 2 }
     /// Yuva: sağ alt köşe. Dock köşeye kadar uzanıyorsa Dock'un üstünün sağ ucu.
     var yuvaDockta: Bool { dockVar && dockSag > maxX - 130 }
     var yuva: CGPoint { yuvaDockta ? CGPoint(x: min(dockSag, maxX) - 92, y: dockY) : CGPoint(x: maxX - 92, y: zemin) }
 }
 
 enum Is: Equatable {
-    case dur, bakin, zipla, don, dans, salla, esne, gerin, yaz, uzan, kardan, uyu, kestir
+    case dur, otur, bakin, zipla, don, dans, salla, esne, gerin, yaz, uzan, kardan, uyu, kestir
     case yuru(Double), atla(Double, Double), gizlice, tut, dus, sersem, kus, irkil, coskulu, birak
 }
 struct Adim { var i: Is; var sure: Double }
@@ -54,7 +56,7 @@ final class Karakter {
 
     private var kuruldu = false, kuyruk: [Adim] = [], is_ = Adim(i: .dur, sure: 3), t = 0.0, T = 0.0
     private var bas = CGPoint.zero, dususHizi = 0.0, dususBoyu = 0.0, faz = 0.0
-    private var geziSay = 240.0, konusSay = 150.0, ilgisiz = 0.0
+    private var geziSay = 75.0, konusSay = 150.0, ilgisiz = 0.0
     private var sonFare = CGPoint(x: -999, y: -999), sevgi = 0.0, sevYon = 0.0, sevSay = 0, sevToplam = 0.0
     private var tiklar: [Double] = [], uyandi = 0.0, kirp = 2.0, yagSemsiyeSay = 0.0, tutHiz = 0.0, uzaktaydi = false
     private var simdi = Date()
@@ -64,7 +66,7 @@ final class Karakter {
     private var yolda: Bool { switch is_.i { case .yuru, .atla, .tut, .dus, .gizlice: true; default: false } }
     var seviliyor: Bool { sevgi > 0 }
     var uyuyor: Bool { is_.i == .uyu || is_.i == .kestir }
-    var sakinMi: Bool { [.dur, .uyu, .kestir, .uzan].contains(is_.i) && !seviliyor }
+    var sakinMi: Bool { [.dur, .otur, .uyu, .kestir, .uzan].contains(is_.i) && !seviliyor }
     var isAdi: String { "\(is_.i)" }
 
     private var geceUykusu: Bool {
@@ -100,7 +102,14 @@ final class Karakter {
     func suru(_ f: CGPoint, _ dt: Double) { tutHiz += ((f.x - konum.x) / max(dt, 0.01) - tutHiz) * 0.35; konum = CGPoint(x: min(max(f.x, mekan.minX + 24), mekan.maxX - 24), y: max(mekan.zemin, f.y - 44)) }
     func birak() { guard is_.i == .tut else { return }; dususHizi = 0; dususBoyu = konum.y - yuzey(konum); basla([Adim(i: .dus, sure: 99)]) }
     func gez() { basla(geziPlani()) }
-    func seslen(_ s: String) { konus?(s) }
+    /// Masaüstü görünmezken geçen süre: sayaçlar işler, karakter köşesine dönmüş olur.
+    func geriGeldin(_ sure: Double) {
+        geziSay -= sure; konusSay -= sure; ilgisiz += sure
+        guard sure > 45, kuruldu, is_.i != .tut else { return }
+        dockArkasinda = false; if !evde { konum = mekan.yuva; basla([]) }
+        geziSay = max(geziSay, 25); konusSay = max(konusSay, 8)
+        if sure > 1200, !uyuyor, !geceUykusu { uzaktaydi = false; basla([Adim(i: .coskulu, sure: 1.6), Adim(i: .salla, sure: 2)]); konus?(["Hoş geldin!", "Seni bekliyordum.", "Neredeydin?"].randomElement()!) }
+    }
     func dene(_ i: Is, _ s: Double) { basla([Adim(i: i, sure: s)]) }
 
     // MARK: Plan
@@ -157,16 +166,29 @@ final class Karakter {
         if !evde { return [Adim(i: .bakin, sure: 2)] + eveYol() }
         if geceUykusu && T > uyandi { return [Adim(i: .esne, sure: 2.4), Adim(i: .uyu, sure: 1800)] }
         let ara = rastgele(huy.hareket.0, huy.hareket.1)
+        if ilgisiz >= huy.sabir { return yerles(ara) }
+        return [Adim(i: .dur, sure: min(ara, max(4, huy.sabir - ilgisiz)))] + oyun(gezide: false)
+    }
+    /// Ayakta durmaktan sıkıldı: önce havaya, hava bir şey demiyorsa ruh hâline göre oturur.
+    private func yerles(_ ara: Double) -> [Adim] {
+        let ayakta = ![.otur, .uzan, .kardan, .yaz].contains(is_.i), sikildi = ayakta ? [Adim(i: huy == .uykucu ? .esne : .bakin, sure: 2.4)] : []
         switch gok {
-        case .gunes where rastgele(0, 1) < (huy == .zipir ? 0.45 : 0.75): return [Adim(i: .uzan, sure: huy == .zipir ? rastgele(40, 90) : rastgele(150, 420)), Adim(i: .dur, sure: ara)]
-        case .kar where rastgele(0, 1) < 0.6: return [Adim(i: .kardan, sure: rastgele(40, 120)), Adim(i: .dur, sure: ara)]
-        default: return [Adim(i: .dur, sure: ara)] + oyun(gezide: false)
+        case .gunes: return sikildi + [Adim(i: .uzan, sure: rastgele(300, 700))]
+        case .kar: return sikildi + [Adim(i: .kardan, sure: rastgele(300, 700))]
+        case .yagmur, .firtina: return sikildi + [Adim(i: .otur, sure: rastgele(200, 500))]
+        case .bulut, .gece:
+            switch huy {
+            case .zipir: return sikildi + [Adim(i: .otur, sure: rastgele(25, 60)), [Adim(i: .zipla, sure: 1.6), Adim(i: .dans, sure: 4), Adim(i: .don, sure: 0.9)].randomElement()!]
+            case .neseli: return sikildi + [Adim(i: .otur, sure: rastgele(90, 200)), [Adim(i: .salla, sure: 2), Adim(i: .gerin, sure: 2.6)].randomElement()!]
+            case .sakin: return sikildi + [Adim(i: .otur, sure: rastgele(80, 200)), Adim(i: .yaz, sure: rastgele(40, 120))]
+            case .uykucu: return sikildi + [Adim(i: .otur, sure: rastgele(40, 90)), Adim(i: .kestir, sure: rastgele(180, 480))]
+            }
         }
     }
     private func havaDegisti() {
         yagSemsiyeSay = 0
         guard kuruldu, !yolda, !uyuyor else { return }
-        switch gok { case .yagmur, .firtina: basla([Adim(i: .irkil, sure: 1.6), Adim(i: .dur, sure: 12)]); case .gunes, .kar: basla([Adim(i: .bakin, sure: 1.5), Adim(i: .zipla, sure: 1.6)] + (evde ? [Adim(i: gok == .kar ? .kardan : .uzan, sure: 120)] : [])); default: basla([Adim(i: .bakin, sure: 3)]) }
+        switch gok { case .yagmur, .firtina: basla([Adim(i: .irkil, sure: 1.6), Adim(i: .dur, sure: 12)]); case .gunes, .kar: basla([Adim(i: .bakin, sure: 1.5), Adim(i: .zipla, sure: 1.6)]); default: basla([Adim(i: .bakin, sure: 3)]) }
     }
 
     // MARK: Her karede
@@ -193,6 +215,15 @@ final class Karakter {
 
         switch is_.i {
         case .dur: if g.klavyeSn > 2 || huy == .zipir { p.yaw += sin(T * 0.23) * 0.15 }
+        case .otur:
+            // Bacaklarını öne uzatıp yere oturur; oturuşu ruh hâline göre değişir.
+            p.otur = 1; p.y = -0.77; p.yaw = -0.15
+            switch huy {
+            case .zipir: p.tekme = sin(T * 5) * 0.28; p.yat = sin(T * 2.5) * 0.05
+            case .neseli: p.tekme = sin(T * 2.4) * 0.16; p.yat = sin(T * 1.2) * 0.05; if T.truncatingRemainder(dividingBy: 16) > 12 { p.goz = .nese }
+            case .sakin: p.egim = -0.1; p.tekme = sin(T * 0.9) * 0.05
+            case .uykucu: let b = T.truncatingRemainder(dividingBy: 9) / 9; p.egim = 0.2 * yumusak(b * 1.3 - 0.2) * (b < 0.93 ? 1 : 0); p.kapak = 0.45 + 0.4 * b
+            }
         case .bakin: p.bakX = sin(t * 2.2); p.yaw += sin(t * 2.2) * 0.4; p.gozBoy = 1.1
         case .zipla: ziplama(t / 0.8, 1.9); p.goz = .nese
         case .don: ziplama(t / 0.9, 2.1); p.yaw += yumusak(t / 0.9 * 1.3 - 0.15) * 2 * .pi; p.goz = .nese
@@ -200,12 +231,12 @@ final class Karakter {
         case .salla: p.kolR = 1.1 + sin(t * 13) * 0.35; p.yat = -0.06; p.goz = .nese; p.yaw = 0
         case .esne: let k = sin(kis(t / s) * .pi); p.ez = 0.12 * k; p.egim = -0.2 * k; p.kolL = k * 0.9; p.kolR = k * 0.9; p.goz = k > 0.35 ? .uyku : .acik
         case .gerin: let k = sin(kis(t / s) * .pi); p.ez = 0.2 * k; p.kolL = 1.3 * k; p.kolR = 1.3 * k; p.goz = k > 0.4 ? .nese : .acik; p.yat = sin(t * 3) * 0.05 * k
-        case .yaz: e.bilgisayar = true; p.yaw = 0; p.egim = 0.1; p.bakY = -0.8; p.kolL = 0.15 + abs(sin(t * 11)) * 0.25; p.kolR = 0.15 + abs(cos(t * 9)) * 0.25; if t.truncatingRemainder(dividingBy: 7) > 5.8 { p.kolL = 0; p.kolR = 0; p.bakY = 0.6; p.bakX = 0.5 }
+        case .yaz: e.bilgisayar = true; p.otur = 1; p.y = -0.77; p.yaw = 0; p.egim = 0.04; p.bakY = -0.8; p.kolL = 0.15 + abs(sin(t * 11)) * 0.25; p.kolR = 0.15 + abs(cos(t * 9)) * 0.25; if t.truncatingRemainder(dividingBy: 7) > 5.8 { p.kolL = 0; p.kolR = 0; p.bakY = 0.6; p.bakX = 0.5 }
         case .uzan:
             e.sezlong = true; let h = kis((t - 1.5) / 0.7), k = yumusak(h); p.yaw = 0.42 * k + p.yaw * (1 - k); p.y = 0.17 * k + sin(h * .pi) * 2.2; p.egim = -0.72 * k; p.otur = k
             p.goz = t > 2.4 ? .gozluk : .nese; if t > 2.6 { p.tekme = sin(T * 3.2) * 0.13; p.kolL = 0.5 + sin(T * 1.6) * 0.1; p.kolR = 0.25 }
         case .kardan:
-            e.kardanAdam = true; if t < 5.4 { p.yaw = 0.75; p.kolL = 0.5 + sin(t * 9) * 0.4; p.kolR = 0.5 - sin(t * 9) * 0.4; p.ez = sin(t * 9) * 0.03; p.goz = .nese } else if t < 8 { ziplama(t / 0.8, 1); p.goz = .nese } else { p.yat = sin(T * 22) * 0.012; p.yaw = 0.2 }
+            e.kardanAdam = true; if t < 5.4 { p.yaw = 0.75; p.kolL = 0.5 + sin(t * 9) * 0.4; p.kolR = 0.5 - sin(t * 9) * 0.4; p.ez = sin(t * 9) * 0.03; p.goz = .nese } else if t < 8 { ziplama(t / 0.8, 1); p.goz = .nese } else { p.otur = 1; p.y = -0.77; p.yaw = 0.25; p.tekme = sin(T * 2) * 0.1; p.yat = sin(T * 22) * 0.012 }
         case .uyu, .kestir: e.kapson = true; e.battaniye = is_.i == .uyu; p.goz = T < uyandi ? .kus : .uyku; p.y = e.battaniye ? -0.15 : -0.25; p.ez = sin(T * 1.7) * 0.03; p.yat = 0.05; p.yaw = 0
             if gok == .yagmur || gok == .firtina { e.siperlik = true }
         case .yuru(let x):
@@ -234,15 +265,16 @@ final class Karakter {
         }
 
         // Hava kıyafeti
-        let islak = gok == .yagmur || gok == .firtina
+        let islak = evde && !yolda && (gok == .yagmur || gok == .firtina)
+        if !evde || yolda { e.gizliGok = true } // Gezerken peşinden güneş ya da bulut gelmez.
         if islak { yagSemsiyeSay += dt }
-        if islak, !e.siperlik, ![.tut, .dus, .gizlice, .sersem, .yaz].contains(is_.i), yagSemsiyeSay > 1.3 { e.semsiye = true; p.kolR = max(0.3, min(p.kolR, 0.5)); if is_.i == .dur, evde { p.bakY = sin(T * 0.7) > 0.2 ? 0.8 : 0; p.ayakVur = sin(T * 0.31) > 0.6 } }
+        if islak, !e.siperlik, ![.tut, .dus, .gizlice, .sersem].contains(is_.i), yagSemsiyeSay > 1.3 { e.semsiye = true; p.kolR = max(0.3, min(p.kolR, 0.5)); if is_.i == .dur, evde { p.bakY = sin(T * 0.7) > 0.2 ? 0.8 : 0; p.ayakVur = sin(T * 0.31) > 0.6 } }
         if (gok == .kar || (derece ?? 20) <= 2), !e.kapson, !e.sezlong { e.kislik = true }
 
         // Sevilirken: gözler kapanır, fareye doğru yaslanır, kalpler çıkar.
         if seviliyor, is_.i != .tut, is_.i != .dus {
             e.kalp = true; if p.goz != .gozluk { p.goz = .mutlu }; p.yat += kis((g.fare.x - konum.x) / 30, -1, 1) * -0.12; p.ez += sin(T * 16) * 0.02; p.kolL = max(p.kolL, 0.3); if is_.i == .dur { p.yaw = 0; p.ayakVur = sevToplam > 3 }
-        } else if p.goz == .acik, [.dur, .bakin].contains(is_.i) {
+        } else if p.goz == .acik, [.dur, .otur, .bakin].contains(is_.i) {
             // Yakındaki fareyi gözüyle izler.
             let dx = g.fare.x - konum.x, dy = g.fare.y - konum.y - 25, u = (dx * dx + dy * dy).squareRoot()
             if u < 260, g.bostaSn < 4 { p.bakX = kis(dx / 90, -1, 1); p.bakY = kis(dy / 90, -1, 1); p.yaw += (kis(dx / 200, -1, 1) * 0.5 - p.yaw) * 0.6 }

@@ -104,7 +104,7 @@ final class Sahne {
 
         // Battaniye, dizüstü bilgisayar
         battaniye = grup(kok); kutu(4.5, 1.5, 2.5, ortu, battaniye, 0, 0.72, 0.35, r: 0.5); kutu(4.56, 0.4, 2.56, kumas, battaniye, 0, 1.42, 0.35, r: 0.18)
-        laptop = grup(kok, 0, 0, 1.7); let gri = malzeme(0x4B535E, puruz: 0.4)
+        laptop = grup(kok, 0, 0, 2.3); let gri = malzeme(0x4B535E, puruz: 0.4)
         kutu(2.5, 0.14, 1.5, gri, laptop, 0, 0.1, 0.1, r: 0.05); let kapak = grup(laptop, 0, 0.15, 0.85); kapak.eulerAngles.x = 0.32
         kutu(2.5, 1.55, 0.12, gri, kapak, 0, 0.78, 0, r: 0.06); top(0.17, malzeme(0xE07F50, isik: 0xE07F50, isikGucu: 0.5), kapak, 0, 0.8, 0.05)
 

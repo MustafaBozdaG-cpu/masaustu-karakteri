@@ -23,7 +23,7 @@ final class Baloncuk: NSPanel {
 
     init() {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        isOpaque = false; backgroundColor = .clear; hasShadow = false; ignoresMouseEvents = true; level = NSWindow.Level(rawValue: 22); hidesOnDeactivate = false
+        isOpaque = false; backgroundColor = .clear; hasShadow = false; ignoresMouseEvents = true; level = NSWindow.Level(rawValue: KarakterPenceresi.seviye.rawValue + 1); hidesOnDeactivate = false
         collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]; contentView = g; alphaValue = 0; animationBehavior = .none
     }
     override func constrainFrameRect(_ f: NSRect, to s: NSScreen?) -> NSRect { f }

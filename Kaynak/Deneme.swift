@@ -10,7 +10,7 @@ enum Deneme {
         case "--gun": gun(a.count > 1 ? Huy(rawValue: a[1]) : nil)
         case "--etkilesim": etkilesim()
         case "--beyin": let b = Beyin(); for s in b.adaylar(Date()) { print("•", s) }
-        case "--mekan": print(Uygulama.mekan(NSScreen.screens[0]), Huy.gununHuyu(Date()).rawValue)
+        case "--mekan": print(Uygulama.masaustuAcik(), Uygulama.mekan(NSScreen.screens[0]), Huy.gununHuyu(Date()).rawValue)
         default: print("bilinmeyen seçenek")
         }
     }
@@ -24,12 +24,13 @@ enum Deneme {
         let L: [(String, Gok, Is, Double, Huy)] = [("güneş", .gunes, .uzan, 6, .neseli), ("yağmur", .yagmur, .dur, 5, .neseli), ("fırtına", .firtina, .dur, 6.15, .neseli), ("kar", .kar, .kardan, 9, .neseli),
             ("gece", .gece, .uyu, 5, .sakin), ("gece yağmur", .yagmur, .uyu, 5, .sakin), ("yürü", .bulut, .yuru(400), 2.2, .neseli), ("zıpla", .bulut, .zipla, 1.2, .zipir),
             ("mutlu", .gunes, .coskulu, 1.0, .neseli), ("küs", .bulut, .kus, 0.45, .neseli), ("yaz", .bulut, .yaz, 3, .neseli), ("sersem", .bulut, .sersem, 1.5, .neseli),
-            ("tut", .gunes, .tut, 1.2, .neseli), ("esne", .gece, .esne, 1.3, .uykucu), ("dans", .bulut, .dans, 1.0, .zipir), ("dur", .gunes, .dur, 3, .uykucu)]
+            ("tut", .gunes, .tut, 1.2, .neseli), ("esne", .gece, .esne, 1.3, .uykucu), ("dans", .bulut, .dans, 1.0, .zipir), ("dur", .gunes, .dur, 3, .uykucu),
+            ("otur zıpır", .bulut, .otur, 3, .zipir), ("otur neşeli", .gece, .otur, 13, .neseli), ("otur uykucu", .bulut, .otur, 7, .uykucu), ("otur yağmur", .yagmur, .otur, 5, .sakin)]
         let sut = 4, k = Double(olcek), w = Sahne.en * k / 2, h = Sahne.boy * k / 2, n = (L.count + sut - 1) / sut
         let im = NSImage(size: NSSize(width: w * Double(sut), height: h * Double(n))); let gun = Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: Date())!, gece = Calendar.current.date(bySettingHour: 2, minute: 0, second: 0, of: Date())!
         var cizimler: [NSImage] = []
         for (_, g, i, t, huy) in L {
-            let s = Sahne(), c = Karakter(); c.huyDene = huy; c.gok = g; c.mekan = Mekan(); c.dene(i, i == .uyu || i == .uzan || i == .dur || i == .kardan ? 500 : (i == .esne ? 2.6 : 8))
+            let s = Sahne(), c = Karakter(); c.huyDene = huy; c.gok = g; c.mekan = Mekan(); c.dene(i, i == .uyu || i == .uzan || i == .dur || i == .otur || i == .kardan ? 500 : (i == .esne ? 2.6 : 8))
             var x = 0.0; let gun = i == .uyu ? gece : gun; while x < t { c.guncelle(1 / 60, Girdi(simdi: gun)); s.guncelle(c.durus, c.esya, 1 / 60); x += 1 / 60 }
             cizimler.append(ciz(s, k))
         }
@@ -63,6 +64,13 @@ enum Deneme {
         c = yeni(); yurut(c, 1); c.gez(); var arka = false, enSol = 9999.0; for _ in 0..<(30 * 200) { c.guncelle(1 / 30, Girdi(klavyeSn: 1, simdi: gun)); arka = arka || c.dockArkasinda; enSol = min(enSol, c.konum.x) }; bak("geziye çıkar, Dock'u dolaşıp döner (en sol \(Int(enSol)))", enSol < 700 && c.evde)
         c = yeni(); var w = Mekan(); w.dockVar = false; c.mekan = w; c.gez(); yurut(c, 200); bak("Dock gizliyken de gezip döner", c.evde)
         c = yeni(); w = Mekan(); w.dockSol = 20; w.dockSag = 1660; c.mekan = w; yurut(c, 60); bak("Dock ekranı kaplıyorsa Dock'un üstünde durur", c.evde && c.konum.y == w.dockY)
+        for g in Gok.allCases { for h in Huy.allCases {
+            c = yeni(h); c.gok = g; yurut(c, 1); c.tikla(); yurut(c, 20); let ayakta = c.durus.otur < 0.5; var oturan = 0, gokluGezi = 0, gezi = 0, evdeGoksuz = 0, x = 0.0
+            while x < 1500 { c.guncelle(1 / 30, Girdi(klavyeSn: 99, simdi: gun)); x += 1 / 30; if x > 200, c.durus.otur > 0.5 || c.uyuyor { oturan += 1 }
+                if !c.evde { gezi += 1; if !c.esya.gizliGok || c.esya.semsiye { gokluGezi += 1 } } else if ["dur", "otur", "uzan"].contains(c.isAdi), c.esya.gizliGok { evdeGoksuz += 1 } }
+            bak("\(g.rawValue)/\(h.rawValue): tıklanınca ayakta, sonra oturur (%\(oturan * 100 / 39000)); gezerken gökyüzü yok", ayakta && oturan > 15000 && gezi > 0 && gokluGezi == 0 && evdeGoksuz == 0)
+        } }
+        c = yeni(); yurut(c, 1); c.gez(); yurut(c, 12); c.geriGeldin(100); bak("masaüstüne dönünce köşesinde bulunur", c.evde)
         print(hata == 0 ? "Hepsi geçti" : "\(hata) hata")
     }
     /// 9:00–23:59 arasını hızlandırır; nerede ne kadar kaldığını ve sınır dışına çıkıp çıkmadığını yazar.

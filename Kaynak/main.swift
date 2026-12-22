@@ -3,10 +3,11 @@ import SceneKit
 import ServiceManagement
 
 final class KarakterPenceresi: NSPanel {
+    /// Masaüstü simgelerinin hemen üstü: bütün uygulama pencerelerinin ve Dock'un altında kalır.
+    static let seviye = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
     init(_ v: NSView) {
         super.init(contentRect: NSRect(x: 0, y: 0, width: Sahne.en, height: Sahne.boy), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        isOpaque = false; backgroundColor = .clear; hasShadow = false; level = NSWindow.Level(rawValue: 21); hidesOnDeactivate = false; ignoresMouseEvents = true
-        // Tam ekran uygulamalarda görünmez.
+        isOpaque = false; backgroundColor = .clear; hasShadow = false; level = KarakterPenceresi.seviye; hidesOnDeactivate = false; ignoresMouseEvents = true
         collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]; contentView = v; animationBehavior = .none
     }
     override func constrainFrameRect(_ f: NSRect, to s: NSScreen?) -> NSRect { f }
@@ -41,7 +42,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSMenuDelegate {
         gorunum.birakildi = { [weak self] sur in guard let s = self else { return }; s.tutuluyor = false; sur ? s.karakter.birak() : s.karakter.tikla() }
 
         if ayar.object(forKey: "mutluluk") != nil { karakter.mutluluk = ayar.double(forKey: "mutluluk") }
-        karakter.konus = { [weak self] in self?.balon.soyle($0) }
+        karakter.konus = { [weak self] in guard let s = self, s.masaustunde, s.pencere.isVisible else { return }; s.balon.soyle($0) }
         karakter.beyindenSoyle = { [weak self] in guard let s = self, s.beyinAcik else { return nil }; return s.beyin.cumle() }
         mekaniOku()
         hava.degisti = { [weak self] in self?.havayiUygula() }; hava.basla()
@@ -56,7 +57,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSMenuDelegate {
         wc.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { [weak self] _ in self?.ekranUyku = false }
         pencere.orderFrontRegardless()
         let z = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in self?.kare() }; z.tolerance = 0.004; RunLoop.main.add(z, forMode: .common); sayac = z
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in self?.karakter.dene(.salla, 2.5); self?.balon.soyle("Selam! Ben artık buradayım.") }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in guard let s = self, s.masaustunde else { return }; s.karakter.dene(.salla, 2.5); s.balon.soyle("Selam! Ben artık buradayım.") }
         Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in guard let s = self else { return }; s.mekaniOku(); s.ayar.set(s.karakter.mutluluk, forKey: "mutluluk") }
     }
 
@@ -67,7 +68,27 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let e = NSScreen.screens.first else { return }
         let m = Uygulama.mekan(e); if m != sonMekan { sonMekan = m; karakter.mekan = m }
     }
-    private var sonMekan: Mekan?
+    private var sonMekan: Mekan?, masaustunde = true, sonBakis = 0.0, gidis = 0.0
+
+    private func masaustuneBak(_ s: Double) {
+        let a = Uygulama.masaustuAcik(); guard a != masaustunde, !tutuluyor else { return }
+        masaustunde = a
+        if a { karakter.geriGeldin(s - gidis) } else { gidis = s; balon.kapat() }
+        NSAnimationContext.runAnimationGroup { $0.duration = a ? 0.35 : 0.15; pencere.animator().alphaValue = a ? 1 : 0 }
+    }
+    /// Kullanıcı masaüstünde mi? Pencereler ekranın yarısından azını kaplıyorsa ya da masaüstüne tıklanmışsa evet.
+    static func masaustuAcik() -> Bool {
+        guard let e = NSScreen.screens.first else { return true }
+        let l = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        var k: [CGRect] = [], finderPenceresi = false; let finder = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first?.processIdentifier
+        for w in l where w[kCGWindowLayer as String] as? Int == 0 && (w[kCGWindowAlpha as String] as? Double ?? 1) > 0.05 {
+            guard let b = w[kCGWindowBounds as String], let r = CGRect(dictionaryRepresentation: b as! CFDictionary), r.width > 60, r.height > 60 else { continue }
+            k.append(r); if w[kCGWindowOwnerPID as String] as? pid_t == finder { finderPenceresi = true }
+        }
+        if !finderPenceresi, NSWorkspace.shared.frontmostApplication?.processIdentifier == finder { return true }
+        var ortulu = 0; for i in 0..<24 { for j in 0..<15 { let p = CGPoint(x: (Double(i) + 0.5) / 24 * e.frame.width, y: (Double(j) + 0.5) / 15 * e.frame.height); if k.contains(where: { $0.contains(p) }) { ortulu += 1 } } }
+        return ortulu < 180
+    }
     static func mekan(_ e: NSScreen) -> Mekan {
         var m = Mekan(); m.minX = e.frame.minX; m.maxX = e.frame.maxX; m.taban = e.frame.minY; let y = e.visibleFrame.minY - e.frame.minY
         m.dockVar = y > 20; m.dockUst = e.frame.minY + y
@@ -82,7 +103,8 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func kare() {
         let s = CACurrentMediaTime(); var dt = s - son; son = s
-        guard pencere.isVisible, !ekranUyku, pencere.occlusionState.contains(.visible) else { return }
+        if s - sonBakis > 0.4 { sonBakis = s; masaustuneBak(s) }
+        guard pencere.isVisible, masaustunde, !ekranUyku, pencere.occlusionState.contains(.visible) else { if !pencere.ignoresMouseEvents { pencere.ignoresMouseEvents = true }; return }
         dt = min(dt, 0.1); biriken += dt
         let f = NSEvent.mouseLocation, icte = karakter.govdeKutusu.contains(f)
         if !tutuluyor, pencere.ignoresMouseEvents == icte { pencere.ignoresMouseEvents = !icte }
@@ -97,7 +119,6 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSMenuDelegate {
         karakter.guncelle(d, Girdi(fare: f, klavyeSn: bos(.keyDown), bostaSn: min(bos(.keyDown), bos(.mouseMoved), bos(.leftMouseDown), bos(.scrollWheel)), simdi: Date()))
         sahne.guncelle(karakter.durus, karakter.esya, d)
         if sahne.simsekCakti, karakter.sakinMi, !karakter.uyuyor { karakter.dene(.irkil, 1.2) }
-        let sv = NSWindow.Level(rawValue: karakter.dockArkasinda ? 19 : 21); if pencere.level != sv { pencere.level = sv }
         let k = karakter.konum, o = NSPoint(x: (k.x - Sahne.en / 2).rounded(), y: (k.y - Sahne.zemin).rounded()); if pencere.frame.origin != o { pencere.setFrameOrigin(o) }
         balon.yerlestir(k, genis: karakter.esya.sezlong, solSinir: karakter.mekan.minX + 10)
     }

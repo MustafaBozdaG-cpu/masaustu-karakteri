@@ -21,7 +21,10 @@ Mac masaüstünde yaşayan küçük, 3B Claude Code karakteri. İkinci Beyin'in 
 | Hava efektleri | Güneş, bulut, yağmur hemen tepesinde; yağmur yalnızca onun üstüne yağar |
 | Gözler | Ruh hâline göre değişir |
 | Kişilik | Evcil hayvan gibi. Her günün bir ruh hâli var: zıpır, neşeli, sakin ya da uykucu |
+| Görünme | Yalnızca masaüstündeyken. Uygulama pencereleri ekranı kaplayınca ve tam ekranda gizlenir |
 | Yeri | Çoğunlukla sağ alt köşede. Arada Dock'un tamamını gezer, sen yazarken geziye çıkmaz |
+| Sıkılınca | Dokunulmazsa ayakta durmaktan sıkılıp havaya ya da ruh hâline göre oturur (uykucu 45 sn, sakin 80 sn, neşeli 110 sn, zıpır 150 sn) |
+| Gezerken | Tepesinde güneş, bulut ya da yağmur olmaz; bunlar yalnızca köşesindeyken görünür |
 | Tıklama | Tepki verir, İkinci Beyin'i açmaz |
 | İkinci Beyin | 35-70 dakikada bir konuşur; bazen Beyin'den bilgi, bazen havadan sudan |
 | Konum | Bulunduğun yer; istersen menüden şehir girilir |
@@ -34,10 +37,10 @@ Mac masaüstünde yaşayan küçük, 3B Claude Code karakteri. İkinci Beyin'in 
 | Hava | Ne yapar |
 |---|---|
 | Güneşli | Şemsiyesini açar, gözlüğünü takıp şezlonga uzanır |
-| Yağmurlu | Şemsiyesiyle bekler, damlalar şemsiyeden seker |
+| Yağmurlu | Şemsiyesinin altında oturur, damlalar şemsiyeden seker |
 | Fırtına | Şimşek çakınca irkilir |
-| Karlı | Bere ve atkı takar, kardan adam yapar |
-| Bulutlu | Tepesinde küçük bir bulutla oyalanır |
+| Karlı | Bere ve atkı takar, kardan adam yapıp yanına oturur |
+| Bulutlu | Ruh hâline göre oturur: zıpır bacak sallar, sakin bilgisayarda yazar, uykucu uyuklar |
 | Gece | Akşam ay çıkar; gece yarısına doğru uyur, 07.30'da uyanır |
 
 ## Beyin'den ne okur
@@ -48,11 +51,11 @@ Açık görevler, `Threads.md`'deki etkin konular, `Last-Session.md`'deki son ka
 
 ## Bilinmesi gerekenler
 
-- Tam ekran uygulamalarda görünmez.
+- Pencereler ekranın yarısından azını kaplıyorsa masaüstünde sayılır; karakter pencerelerin arkasında kalır.
 - Hava Open-Meteo'dan 20 dakikada bir gelir. Servise yalnızca yaklaşık (1 km) konum gider.
 - Konum izni verilmezse Bursa'nın havasını kullanır.
 - Dock'un genişliği simge sayısından hesaplanır; birkaç nokta sapabilir.
-- Köşede dururken işlemci kullanımı tek çekirdeğin %5-6'sı, bellek 57 MB (M1'de ölçüldü).
+- Köşede dururken işlemci kullanımı tek çekirdeğin %5-6'sı, gizliyken %1'in altında, bellek 57 MB (M1'de ölçüldü).
 
 ## Geliştirme
 
